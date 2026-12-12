@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FFF5F8" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Meu Jejum" />
+  <title>Meu Jejum & Nutri</title>
+
+  <!-- Ícone PWA Inline em Rosa Bebê Pastel -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F48FB1'/%3E%3Ccircle cx='50' cy='50' r='29' fill='none' stroke='%23FFF5F8' stroke-width='7' stroke-dasharray='140 45' stroke-linecap='round'/%3E%3Cpath d='M50 33v18l11 7' fill='none' stroke='%23FFF5F8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23F48FB1'/%3E%3Ccircle cx='50' cy='50' r='29' fill='none' stroke='%23FFF5F8' stroke-width='7' stroke-dasharray='140 45' stroke-linecap='round'/%3E%3Cpath d='M50 33v18l11 7' fill='none' stroke='%23FFF5F8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Comfortaa e Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Comfortaa', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            baby: {
+              bg: '#FFF5F8',
+              soft: '#FCE4EC',
+              mid: '#F8BBD0',
+              accent: '#F48FB1',
+              deep: '#EC407A',
+            },
+            darkbg: {
+              main: '#0D0B0E',
+              card: '#17131A',
+              elevated: '#211B25',
+              border: '#2D2433',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overscroll-behavior-y: none;
+    }
+    .font-display {
+      font-family: 'Comfortaa', cursive;
+    }
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 143, 177, 0.45);
+      border-radius: 9999px;
+    }
+    .glass-bar {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#FFF5F8] text-slate-800 dark:bg-[#0D0B0E] dark:text-slate-100 transition-colors duration-300 min-h-screen flex justify-center">
+
+  <!-- Container Principal Mobile-First -->
+  <div class="w-full max-w-[480px] min-h-screen flex flex-col relative bg-[#FFF5F8] dark:bg-[#0D0B0E] shadow-2xl shadow-pink-200/30 dark:shadow-none">
+
+    <!-- Toast de Notificação Interna -->
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] hidden">
+      <div class="bg-white/95 dark:bg-[#17131A]/95 border border-[#F8BBD0] dark:border-[#2D2433] rounded-2xl p-3.5 shadow-lg flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] flex items-center justify-center shrink-0">
+          <i data-lucide="bell-ring" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p id="toast-title" class="text-xs font-bold text-slate-900 dark:text-white truncate">Aviso</p>
+          <p id="toast-msg" class="text-xs text-slate-600 dark:text-slate-300 leading-snug"></p>
+        </div>
+        <button onclick="hideToast()" class="p-1.5 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cabeçalho Superior Minimalista -->
+    <header class="sticky top-0 z-30 glass-bar bg-[#FFF5F8]/85 dark:bg-[#0D0B0E]/85 border-b border-[#F8BBD0]/70 dark:border-[#2D2433] px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-[#F8BBD0] to-[#F48FB1] flex items-center justify-center text-white shadow-xs">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-white leading-none">Meu Jejum & Nutri</h1>
+          <p id="header-trip-label" class="text-[11px] text-[#EC407A] dark:text-[#F48FB1] font-medium mt-0.5 truncate max-w-[155px]">Meta da Viagem ✨</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Pílula Clicável de Status da Nuvem GitHub -->
+        <button onclick="goToCloudSyncCard()" id="cloud-status-pill" title="Status da sincronização GitHub" class="px-2.5 py-1.5 rounded-full bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:border-[#F48FB1] transition">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="cloud-status-text">Local</span>
+        </button>
+
+        <!-- Toggle Dark Mode -->
+        <button onclick="toggleDarkMode()" aria-label="Alternar tema" class="p-2 rounded-xl bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] text-slate-700 dark:text-[#F48FB1] hover:scale-105 transition">
+          <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Área Principal das 4 Abas -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-4 overflow-y-auto">
+
+      <!-- ==================== ABA 1: JEJUM ==================== -->
+      <section id="tab-jejum" class="space-y-4 fade-in">
+
+        <!-- Cartão de Consistência Semanal & Streak -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Consistência Semanal</span>
+            <span id="streak-badge" class="px-2.5 py-0.5 rounded-full bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] font-display text-[11px] font-bold">
+              🔥 0d seguidos
+            </span>
+          </div>
+          <div id="week-pills-container" class="grid grid-cols-7 gap-1.5 text-center"></div>
+        </div>
+
+        <!-- Cartão Principal do Cronômetro Circular -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-5 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-2">
+            <span id="fast-state-badge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1]">
+              Em jejum ativo
+            </span>
+            <div class="flex items-center gap-1.5">
+              <label for="protocol-select" class="text-[11px] text-slate-400">Protocolo:</label>
+              <select id="protocol-select" onchange="onProtocolChange(this.value)" class="text-xs font-bold bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] rounded-xl px-2.5 py-1.5 text-slate-800 dark:text-white focus:outline-none">
+                <option value="12">12h (Iniciante)</option>
+                <option value="14">14h (Leve)</option>
+                <option value="16">16h (Clássico)</option>
+                <option value="18">18h (Avançado)</option>
+                <option value="20">20h (Intenso)</option>
+                <option value="custom">Personalizado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Anel Circular SVG -->
+          <div class="relative w-60 h-60 my-2 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+              <defs>
+                <linearGradient id="babyPinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#F8BBD0" />
+                  <stop offset="100%" stop-color="#F48FB1" />
+                </linearGradient>
+              </defs>
+              <circle cx="110" cy="110" r="94" fill="none" stroke-width="14" class="stroke-[#FCE4EC] dark:stroke-[#2D2433]" />
+              <circle id="timer-ring" cx="110" cy="110" r="94" fill="none" stroke="url(#babyPinkGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="590.62" stroke-dashoffset="590.62" class="transition-all duration-700" />
+            </svg>
+
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Tempo Decorrido</span>
+              <span id="timer-clock" class="font-display text-3xl font-bold text-slate-900 dark:text-white my-1 tracking-tight">00:00:00</span>
+              <span id="timer-percent" class="text-xs font-bold text-[#EC407A] dark:text-[#F48FB1]">0% da meta</span>
+              <span id="timer-remaining" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Faltam 12h 00m</span>
+            </div>
+          </div>
+
+          <!-- Horário de Início Editável e Previsão de Término -->
+          <div class="w-full grid grid-cols-2 gap-2.5 mt-2 mb-4">
+            <button onclick="openEditStartModal()" class="p-3 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left hover:border-[#F48FB1] transition">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Início (editar)</span>
+                <i data-lucide="pencil" class="w-3 h-3 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              </div>
+              <p id="start-time-label" class="text-xs font-bold text-slate-800 dark:text-white mt-0.5">--:--</p>
+            </button>
+
+            <div class="p-3 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span>Término previsto</span>
+                <i data-lucide="flag" class="w-3 h-3 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              </div>
+              <p id="end-time-label" class="text-xs font-bold text-slate-800 dark:text-white mt-0.5">--:--</p>
+            </div>
+          </div>
+
+          <!-- Botão Principal de Ação -->
+          <button id="btn-fast-action" onclick="toggleFastingState()" class="w-full py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-[#F48FB1] to-[#EC407A] shadow-md shadow-pink-200/50 dark:shadow-none active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Iniciar Jejum</span>
+          </button>
+        </div>
+
+        <!-- Alertas de 5 em 5 Horas + Botão de Teste -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bell" class="w-4 h-4 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              <h2 class="text-xs font-bold text-slate-800 dark:text-white">Marcos a cada 5 horas</h2>
+            </div>
+            <button onclick="activateAndTestNotification()" class="px-3 py-1.5 rounded-xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] text-[11px] font-bold hover:opacity-90 transition">
+              Ativar / Testar Notificação
+            </button>
+          </div>
+          <div id="milestones-row" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- Processos do Corpo Hora a Hora -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#EC407A] dark:text-[#F48FB1]">O que acontece no seu corpo</span>
+            <button onclick="toggleAllStages()" class="text-[11px] font-semibold text-slate-400 hover:text-[#EC407A] flex items-center gap-1">
+              <span>Todas as fases</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 id="active-stage-title" class="text-sm font-bold text-slate-900 dark:text-white">Digestão e queda inicial da insulina (0–4h)</h3>
+              <p id="active-stage-desc" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">Seu organismo finaliza a digestão da última refeição e inicia a estabilização da glicose e da insulina.</p>
+            </div>
+          </div>
+          <div id="all-stages-drawer" class="hidden mt-3 pt-3 border-t border-[#F8BBD0]/60 dark:border-[#2D2433] space-y-2"></div>
+        </div>
+
+        <!-- Hidratação Inteligente -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-sky-100 dark:bg-sky-500/15 text-sky-500 flex items-center justify-center">
+                <i data-lucide="droplets" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-xs font-bold text-slate-800 dark:text-white">Hidratação Diária</h2>
+                <p id="water-formula-label" class="text-[11px] text-slate-400">35 ml × peso atual</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span id="water-now-text" class="font-display text-sm font-bold text-sky-500">0 ml</span>
+              <span id="water-target-text" class="text-[11px] text-slate-400 block">/ 2.450 ml</span>
+            </div>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 dark:bg-[#2D2433] rounded-full overflow-hidden my-3">
+            <div id="water-progress-bar" class="h-full bg-gradient-to-r from-sky-300 to-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="adjustWater(250)" class="py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">+250 ml</button>
+            <button onclick="adjustWater(500)" class="py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">+500 ml</button>
+            <button onclick="adjustWater(-250)" class="py-2 rounded-xl bg-slate-50 dark:bg-[#211B25] border border-slate-200 dark:border-[#2D2433] text-xs font-semibold text-slate-400 hover:text-rose-500 transition">-250 ml</button>
+          </div>
+        </div>
+
+        <!-- Sugestões para Quebrar o Jejum -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="utensils" class="w-4 h-4 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              <span>Como quebrar o jejum</span>
+            </h2>
+            <span id="jejum-free-kcal-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1]">1.200 kcal livres</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5">Refeições leves para abrir a janela alimentar sem pico de insulina:</p>
+          <div class="space-y-2 text-xs">
+            <div class="p-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between">
+              <span>☕ Café preto s/ açúcar + 2 ovos mexidos + mamão</span>
+              <span class="font-bold text-[#EC407A] dark:text-[#F48FB1] shrink-0 ml-2">215 kcal</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between">
+              <span>🫓 Tapioca com queijo minas frescal + chá verde</span>
+              <span class="font-bold text-[#EC407A] dark:text-[#F48FB1] shrink-0 ml-2">240 kcal</span>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between">
+              <span>🥣 Iogurte natural desnatado + morangos + chia</span>
+              <span class="font-bold text-[#EC407A] dark:text-[#F48FB1] shrink-0 ml-2">175 kcal</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 2: CALORIAS & FOTO ==================== -->
+      <section id="tab-calorias" class="hidden space-y-4 fade-in">
+
+        <!-- Resumo Calórico e Macros do Dia -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h2 class="text-xs font-bold text-slate-800 dark:text-white">Calorias de Hoje</h2>
+              <p class="text-[11px] text-slate-400"><strong id="cal-used-text" class="text-slate-800 dark:text-white">0</strong> de <span id="cal-target-text">1.200</span> kcal</p>
+            </div>
+            <span id="cal-left-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1]">
+              Restam 1.200 kcal
+            </span>
+          </div>
+
+          <div class="w-full h-3 bg-[#FCE4EC] dark:bg-[#2D2433] rounded-full overflow-hidden my-2.5">
+            <div id="cal-bar-fill" class="h-full bg-gradient-to-r from-[#F8BBD0] to-[#EC407A] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1 text-center text-[11px]">
+            <div class="p-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25]">
+              <span class="text-slate-400 block">Proteínas</span>
+              <strong id="macro-prot-val" class="text-slate-800 dark:text-white text-xs">0g</strong>
+            </div>
+            <div class="p-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25]">
+              <span class="text-slate-400 block">Carboidratos</span>
+              <strong id="macro-carb-val" class="text-slate-800 dark:text-white text-xs">0g</strong>
+            </div>
+            <div class="p-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25]">
+              <span class="text-slate-400 block">Gorduras</span>
+              <strong id="macro-fat-val" class="text-slate-800 dark:text-white text-xs">0g</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scanner Inteligente por Foto -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="camera" class="w-4 h-4 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              <span>Analisar Foto de Comida ou Bebida</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] font-bold">IA Visão</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Fotografe seu prato, Coca-Cola Zero, Baré Zero ou Sukita Zero para checar calorias e se quebra o jejum.</p>
+
+          <input type="file" id="camera-file-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)" />
+
+          <button onclick="document.getElementById('camera-file-input').click()" class="w-full py-3.5 px-4 rounded-2xl border-2 border-dashed border-[#F48FB1] bg-[#FFF5F8] dark:bg-[#211B25] text-[#EC407A] dark:text-[#F48FB1] font-bold text-xs flex items-center justify-center gap-2 hover:bg-[#FCE4EC]/60 transition">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <span>Tirar Foto ou Escolher Imagem</span>
+          </button>
+
+          <!-- Resultado da Análise da Foto -->
+          <div id="photo-result-card" class="hidden mt-3 p-3.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] space-y-2.5">
+            <div class="flex items-center gap-3">
+              <img id="photo-thumb" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-[#F8BBD0]" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap gap-1 mb-1">
+                  <span id="photo-fast-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-[#EC407A]">Analisando...</span>
+                  <span id="photo-fit-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold"></span>
+                </div>
+                <h3 id="photo-item-title" class="text-sm font-bold text-slate-900 dark:text-white truncate">Identificando...</h3>
+                <p id="photo-item-macros" class="text-xs font-bold text-[#EC407A] dark:text-[#F48FB1]">-- kcal</p>
+              </div>
+            </div>
+            <p id="photo-item-verdict" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div id="photo-item-alt" class="hidden text-[11px] text-slate-600 dark:text-slate-300 bg-white dark:bg-[#17131A] p-2.5 rounded-xl border border-[#F8BBD0]/50 dark:border-[#2D2433]"></div>
+            <button id="btn-save-photo-food" onclick="confirmAddPhotoFood()" class="hidden w-full py-2.5 rounded-xl bg-gradient-to-r from-[#F48FB1] to-[#EC407A] text-white text-xs font-bold">
+              + Adicionar às Calorias de Hoje
+            </button>
+          </div>
+        </div>
+
+        <!-- Favoritos Rápidos (1 Toque) -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <h2 class="text-xs font-bold text-slate-800 dark:text-white mb-2.5">Favoritos Rápidos (1 toque)</h2>
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button onclick="logFoodItem('Café preto sem açúcar (200ml)', 2, 0, 0, 0, true)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">☕ Café preto s/ açúcar</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">2 kcal • Liberado</span>
+            </button>
+            <button onclick="logFoodItem('Coca-Cola Zero 350ml', 0, 0, 0, 0, true)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">🥤 Coca-Cola Zero 350ml</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">0 kcal • Liberado</span>
+            </button>
+            <button onclick="logFoodItem('Sukita Zero 350ml', 0, 0, 0, 0, true)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">🍊 Sukita Zero 350ml</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">0 kcal • Liberado</span>
+            </button>
+            <button onclick="logFoodItem('Baré Zero 350ml', 0, 0, 0, 0, true)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">🥤 Baré Zero 350ml</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">0 kcal • Liberado</span>
+            </button>
+            <button onclick="logFoodItem('2 Ovos Mexidos', 155, 12, 1, 11, false)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">🍳 2 Ovos Mexidos</span>
+              <span class="text-[10px] text-[#EC407A] dark:text-[#F48FB1] font-semibold">155 kcal • Quebra jejum</span>
+            </button>
+            <button onclick="logFoodItem('Tapioca c/ Queijo Minas', 240, 8, 34, 7, false)" class="shrink-0 px-3 py-2 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-left">
+              <span class="text-xs font-bold block text-slate-800 dark:text-white">🫓 Tapioca c/ Queijo</span>
+              <span class="text-[10px] text-[#EC407A] dark:text-[#F48FB1] font-semibold">240 kcal • Quebra jejum</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Busca no Banco Brasileiro e Mundial (60+ itens) -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white">Comidas & Marcas (Brasil e Mundo)</h2>
+            <div class="flex items-center gap-1 text-[11px]">
+              <span class="text-slate-400">Porção:</span>
+              <select id="portion-multiplier" onchange="renderFoodSearch()" class="bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] rounded-lg px-1.5 py-0.5 font-bold text-slate-800 dark:text-white">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <input type="text" id="food-query-input" oninput="renderFoodSearch()" placeholder="Ex: arroz, frango, Baré, Sukita Zero, cuscuz..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs focus:outline-none focus:border-[#F48FB1]" />
+            <button onclick="queryFoodOnlineAI()" title="Consultar qualquer marca na IA" class="px-3.5 py-2.5 rounded-2xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] font-bold text-xs shrink-0 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>IA</span>
+            </button>
+          </div>
+
+          <div id="food-list-container" class="space-y-2 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Diário Alimentar de Hoje -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white">Registrados Hoje</h2>
+            <span id="logged-count-text" class="text-[11px] text-slate-400">0 itens</span>
+          </div>
+          <div id="today-food-log" class="space-y-2">
+            <p class="text-xs text-slate-400 text-center py-4">Nenhum alimento registrado ainda hoje.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 3: COACH IA ==================== -->
+      <section id="tab-coach" class="hidden flex flex-col h-[calc(100vh-150px)] fade-in">
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl flex-1 flex flex-col overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#F8BBD0]/70 dark:border-[#2D2433] flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#F8BBD0] to-[#F48FB1] text-white flex items-center justify-center">
+                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-xs font-bold text-slate-900 dark:text-white">Coach IA Pessoal</h2>
+                <p class="text-[10px] text-[#EC407A] dark:text-[#F48FB1]">Sincronizada com seu jejum, calorias e meta</p>
+              </div>
+            </div>
+            <button onclick="resetChatHistory()" class="text-[11px] text-slate-400 hover:text-rose-500">Limpar</button>
+          </div>
+
+          <div id="chat-feed" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs"></div>
+
+          <!-- Atalhos Rápidos -->
+          <div class="px-3 pt-2 pb-1.5 border-t border-[#F8BBD0]/50 dark:border-[#2D2433] flex gap-1.5 overflow-x-auto">
+            <button onclick="triggerQuickChat('Posso tomar Coca Zero, Baré ou Sukita Zero agora?')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[11px] font-medium text-slate-700 dark:text-slate-200">🥤 Posso tomar Coca Zero, Baré ou Sukita Zero?</button>
+            <button onclick="triggerQuickChat('Como está meu ritmo para perder 10 kg?')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[11px] font-medium text-slate-700 dark:text-slate-200">📉 Como está meu ritmo?</button>
+            <button onclick="triggerQuickChat('Sugira o que comer ao abrir o jejum')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[11px] font-medium text-slate-700 dark:text-slate-200">🥗 O que comer ao abrir o jejum?</button>
+            <button onclick="triggerQuickChat('Tenho um evento/viagem, como me organizar?')" class="shrink-0 px-3 py-1.5 rounded-full bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[11px] font-medium text-slate-700 dark:text-slate-200">✈️ Evento ou viagem</button>
+          </div>
+
+          <div class="p-3 pt-1.5 flex gap-2">
+            <input type="text" id="coach-input" onkeydown="if(event.key==='Enter') sendCoachMessage()" placeholder="Escreva sua dúvida ou conte seu humor..." class="flex-1 px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs focus:outline-none focus:border-[#F48FB1]" />
+            <button onclick="sendCoachMessage()" class="w-10 h-10 rounded-2xl bg-gradient-to-r from-[#F48FB1] to-[#EC407A] text-white flex items-center justify-center shrink-0">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ABA 4: META & NUVEM ==================== -->
+      <section id="tab-meta" class="hidden space-y-4 fade-in">
+
+        <!-- 1. CARTÃO DE SINCRONIZAÇÃO AUTOMÁTICA GITHUB -->
+        <div id="github-sync-card" class="bg-white dark:bg-[#17131A] border-2 border-[#F48FB1] rounded-3xl p-4 space-y-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] flex items-center justify-center">
+                <i data-lucide="cloud" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h2 class="text-xs font-bold text-slate-900 dark:text-white">Sincronização Automática (GitHub)</h2>
+                <p id="sync-last-time" class="text-[10px] text-slate-400">Não conectado — dados apenas neste aparelho</p>
+              </div>
+            </div>
+            <span id="sync-card-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#211B25] text-slate-500">Offline</span>
+          </div>
+
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+            Cole seu <strong>GitHub Personal Access Token</strong> (escopo <code class="px-1 py-0.5 rounded bg-[#FFF5F8] dark:bg-[#211B25] text-[#EC407A]">gist</code>) abaixo. Ao usar o mesmo token em dois celulares, o cronômetro, calorias e peso ficam 100% sincronizados automaticamente!
+          </p>
+
+          <div class="space-y-2">
+            <input type="password" id="gh-token-input" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-mono" />
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="connectAndSyncGitHub()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F48FB1] to-[#EC407A] text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Conectar e Sincronizar</span>
+              </button>
+              <button onclick="manualSyncNow()" class="py-2.5 px-3 rounded-xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Sincronizar Agora</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="sync-meta-footer" class="hidden pt-2 border-t border-[#F8BBD0]/50 dark:border-[#2D2433] flex items-center justify-between text-[10px]">
+            <span class="text-slate-400 truncate max-w-[210px]">Gist ID: <strong id="sync-gist-id-label" class="font-mono text-slate-600 dark:text-slate-300">--</strong></span>
+            <button onclick="disconnectGitHubSync()" class="text-rose-500 font-bold hover:underline">Desconectar</button>
+          </div>
+          <p id="sync-error-msg" class="hidden text-[11px] font-semibold text-rose-500 bg-rose-50 dark:bg-rose-500/10 p-2.5 rounded-xl"></p>
+        </div>
+
+        <!-- 2. CHAVE API GEMINI (SINCRONIZADA ENTRE APARELHOS) -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-4 h-4 text-[#EC407A] dark:text-[#F48FB1]"></i>
+              <span>Chave Gratuita da IA (Gemini)</span>
+            </h2>
+            <span id="gemini-key-badge" class="text-[10px] font-bold text-slate-400">Opcional</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Gere sua chave grátis no <strong>Google AI Studio</strong> e cole aqui. Ela ativa o scanner de fotos de comida e a Coach IA — e também sincroniza automaticamente para seus outros celulares!
+          </p>
+          <div class="flex gap-2">
+            <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-mono" />
+            <button onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] text-xs font-bold">Salvar</button>
+          </div>
+        </div>
+
+        <!-- 3. CARTÃO RESUMO DA META E VIAGEM -->
+        <div class="bg-gradient-to-br from-[#F8BBD0] to-[#F48FB1] rounded-3xl p-5 text-white shadow-sm">
+          <div class="flex items-center justify-between">
+            <span id="trip-badge-display" class="text-[11px] font-bold uppercase tracking-wider bg-white/25 px-2.5 py-0.5 rounded-full">Meta da Viagem ✨</span>
+            <span id="trip-countdown-display" class="text-[11px] font-bold">Plano 6 meses</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-3">
+            <div>
+              <span class="text-[11px] opacity-90 block">Peso Atual</span>
+              <span id="meta-current-w" class="font-display text-2xl font-bold">70.0 kg</span>
+            </div>
+            <div class="text-center">
+              <span class="text-[11px] opacity-90 block">Faltam</span>
+              <span id="meta-diff-w" class="font-display text-lg font-bold">10.0 kg</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] opacity-90 block">Peso Meta</span>
+              <span id="meta-target-w" class="font-display text-2xl font-bold">60.0 kg</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-white/30 rounded-full overflow-hidden mt-3">
+            <div id="meta-progress-fill" class="h-full bg-white rounded-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+          <p id="meta-pace-text" class="text-[11px] font-semibold mt-2 text-center opacity-95">Ritmo saudável estimado: 0.38 kg por semana</p>
+        </div>
+
+        <!-- 4. CHECK-IN DIÁRIO DE PESO, CINTURA & HUMOR -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-3">
+          <h2 class="text-xs font-bold text-slate-800 dark:text-white">Registrar Peso, Cintura & Humor de Hoje</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Peso de hoje (kg)</label>
+              <input type="number" step="0.1" id="input-checkin-weight" placeholder="Ex: 69.2" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Cintura opcional (cm)</label>
+              <input type="number" step="0.5" id="input-checkin-waist" placeholder="Ex: 76" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1.5">Como está seu humor hoje?</label>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" onclick="pickMood('Ótima ✨')" class="mood-pill py-2 px-1 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[10px] font-semibold">✨ Ótima</button>
+              <button type="button" onclick="pickMood('Focada 🎯')" class="mood-pill py-2 px-1 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[10px] font-semibold">🎯 Focada</button>
+              <button type="button" onclick="pickMood('Normal 🌸')" class="mood-pill py-2 px-1 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[10px] font-semibold">🌸 Normal</button>
+              <button type="button" onclick="pickMood('Cansada 💤')" class="mood-pill py-2 px-1 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[10px] font-semibold">💤 Cansada</button>
+              <button type="button" onclick="pickMood('Com fome 🍽️')" class="mood-pill py-2 px-1 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-[10px] font-semibold">🍽️ Fome</button>
+            </div>
+          </div>
+
+          <button onclick="recordCheckin()" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-[#F48FB1] to-[#EC407A] text-white text-xs font-bold">
+            Salvar Check-in
+          </button>
+        </div>
+
+        <!-- 5. GRÁFICO SVG DA EVOLUÇÃO + HISTÓRICO RECENTE -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-slate-800 dark:text-white">Evolução do Peso</h2>
+            <span class="text-[10px] text-[#EC407A] dark:text-[#F48FB1] font-semibold">Linha pontilhada = Meta</span>
+          </div>
+          <div class="w-full h-36 bg-[#FFF5F8] dark:bg-[#211B25] rounded-2xl p-2">
+            <svg id="weight-svg-chart" class="w-full h-full" viewBox="0 0 360 120" preserveAspectRatio="none"></svg>
+          </div>
+          <div id="recent-checkins-list" class="space-y-1.5 text-[11px]"></div>
+        </div>
+
+        <!-- 6. PLANEJADOR DE 3 OU 6 MESES & VIAGEM -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-3">
+          <h2 class="text-xs font-bold text-slate-800 dark:text-white">Planejamento (3 ou 6 Meses)</h2>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Peso Inicial (kg)</label>
+              <input type="number" step="0.1" id="cfg-start-weight" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Peso Meta Final (kg)</label>
+              <input type="number" step="0.1" id="cfg-target-weight" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Prazo</label>
+              <select id="cfg-months" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold">
+                <option value="3">3 Meses</option>
+                <option value="6">6 Meses</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Meta Calórica (kcal)</label>
+              <input type="number" step="50" id="cfg-daily-kcal" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Nome da Viagem / Meta</label>
+              <input type="text" id="cfg-trip-name" placeholder="Ex: Viagem de Férias ✨" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Data Alvo (opcional)</label>
+              <input type="date" id="cfg-trip-date" class="w-full px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] font-bold" />
+            </div>
+          </div>
+          <button onclick="savePlanConfiguration()" class="w-full py-2.5 rounded-2xl bg-[#FCE4EC] dark:bg-[#F48FB1]/20 text-[#EC407A] dark:text-[#F48FB1] text-xs font-bold">
+            Salvar Planejamento
+          </button>
+        </div>
+
+        <!-- 7. BACKUP MANUAL EXTRA -->
+        <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-4 space-y-2">
+          <h2 class="text-xs font-bold text-slate-800 dark:text-white">Backup Manual em Arquivo</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadJsonBackup()" class="py-2.5 px-3 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold text-[#EC407A] dark:text-[#F48FB1] flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Exportar JSON</span>
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Importar JSON</span>
+              <input type="file" accept=".json" class="hidden" onchange="uploadJsonBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Barra de Navegação Inferior Fixa -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 glass-bar bg-white/90 dark:bg-[#17131A]/90 border-t border-[#F8BBD0] dark:border-[#2D2433] px-2 py-2">
+      <div class="grid grid-cols-4 gap-1">
+        <button onclick="openTab('jejum')" id="tab-btn-jejum" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#EC407A] dark:text-[#F48FB1] bg-[#FCE4EC]/80 dark:bg-[#F48FB1]/20 transition">
+          <i data-lucide="timer" class="w-5 h-5"></i>
+          <span class="text-[10px] font-bold mt-0.5">Jejum</span>
+        </button>
+        <button onclick="openTab('calorias')" id="tab-btn-calorias" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-[#EC407A] transition">
+          <i data-lucide="camera" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Calorias & Foto</span>
+        </button>
+        <button onclick="openTab('coach')" id="tab-btn-coach" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-[#EC407A] transition">
+          <i data-lucide="message-circle-heart" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Coach IA</span>
+        </button>
+        <button onclick="openTab('meta')" id="tab-btn-meta" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 hover:text-[#EC407A] transition">
+          <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Meta & Nuvem</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL: EDITAR HORÁRIO DE INÍCIO -->
+  <div id="modal-edit-start" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-5 w-full max-w-sm space-y-4">
+      <h3 class="font-display text-sm font-bold text-slate-900 dark:text-white">Ajustar Início do Jejum</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Defina a data e hora exatas em que você fez sua última refeição:</p>
+      <input type="datetime-local" id="input-edit-start" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-xs font-bold" />
+      <div class="flex gap-2">
+        <button onclick="closeEditStartModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-[#211B25] text-xs font-bold text-slate-600 dark:text-slate-300">Cancelar</button>
+        <button onclick="confirmEditStart()" class="flex-1 py-2.5 rounded-xl bg-[#EC407A] text-white text-xs font-bold">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HORAS PERSONALIZADAS -->
+  <div id="modal-custom-hours" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] rounded-3xl p-5 w-full max-w-sm space-y-4">
+      <h3 class="font-display text-sm font-bold text-slate-900 dark:text-white">Protocolo Personalizado</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Quantas horas você deseja jejuar?</p>
+      <input type="number" min="1" max="72" id="input-custom-hours" value="15" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-sm font-bold" />
+      <div class="flex gap-2">
+        <button onclick="closeCustomHoursModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-[#211B25] text-xs font-bold">Cancelar</button>
+        <button onclick="confirmCustomHours()" class="flex-1 py-2.5 rounded-xl bg-[#EC407A] text-white text-xs font-bold">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO EMBUTIDO DE ALIMENTOS E MARCAS (BRASIL E MUNDO - 62 ITENS)
+    // =========================================================================
+    const FOODS_DB = [
+      { name: "Coca-Cola Zero Açúcar (Lata 350ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Coca-Cola Tradicional (Lata 350ml)", kcal: 149, p: 0, c: 37, g: 0, fastOk: false },
+      { name: "Baré Guaraná Zero (Lata 350ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Baré Guaraná Tradicional (Lata 350ml)", kcal: 140, p: 0, c: 35, g: 0, fastOk: false },
+      { name: "Sukita Laranja Zero Açúcar (Lata 350ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Sukita Laranja Tradicional (Lata 350ml)", kcal: 154, p: 0, c: 38, g: 0, fastOk: false },
+      { name: "Guaraná Antarctica Zero (Lata 350ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Guaraná Antarctica Tradicional (350ml)", kcal: 140, p: 0, c: 35, g: 0, fastOk: false },
+      { name: "Sprite Lemon Fresh Zero (510ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "H2OH! Limão / Limoneto (500ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Café Preto sem Açúcar (200ml)", kcal: 2, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Café com Leite Desnatado s/ Açúcar (200ml)", kcal: 38, p: 3, c: 5, g: 0, fastOk: false },
+      { name: "Chá Verde / Camomila / Hibisco s/ Açúcar (200ml)", kcal: 0, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Água com Gás e Limão Espremido (300ml)", kcal: 4, p: 0, c: 1, g: 0, fastOk: true },
+      { name: "Monster Energy Ultra Zero (Lata 473ml)", kcal: 10, p: 0, c: 2, g: 0, fastOk: true },
+      { name: "Red Bull Sugarfree (Lata 250ml)", kcal: 8, p: 0, c: 0, g: 0, fastOk: true },
+      { name: "Ovo Cozido ou Mexido (1 unidade)", kcal: 78, p: 6, c: 1, g: 5, fastOk: false },
+      { name: "Omelete Simples de 2 Ovos", kcal: 165, p: 13, c: 1, g: 12, fastOk: false },
+      { name: "Pão Francês (1 unidade - 50g)", kcal: 135, p: 4, c: 28, g: 0, fastOk: false },
+      { name: "Pão de Forma Integral (2 fatias - 50g)", kcal: 122, p: 5, c: 22, g: 1, fastOk: false },
+      { name: "Tapioca Simples (50g de goma)", kcal: 130, p: 0, c: 32, g: 0, fastOk: false },
+      { name: "Crepioca (1 ovo + 2 col. goma de tapioca)", kcal: 165, p: 6, c: 21, g: 5, fastOk: false },
+      { name: "Cuscuz de Milho Cozido (100g)", kcal: 113, p: 2, c: 25, g: 0, fastOk: false },
+      { name: "Queijo Minas Frescal (1 fatia - 30g)", kcal: 73, p: 5, c: 1, g: 5, fastOk: false },
+      { name: "Requeijão Light (1 col. sopa - 20g)", kcal: 36, p: 2, c: 1, g: 3, fastOk: false },
+      { name: "Arroz Branco Cozido (100g / 4 col. sopa)", kcal: 128, p: 2, c: 28, g: 0, fastOk: false },
+      { name: "Arroz Integral Cozido (100g)", kcal: 124, p: 3, c: 26, g: 1, fastOk: false },
+      { name: "Feijão Carioca Cozido (1 concha - 100g)", kcal: 76, p: 5, c: 14, g: 0, fastOk: false },
+      { name: "Feijão Preto Cozido (1 concha - 100g)", kcal: 77, p: 5, c: 14, g: 1, fastOk: false },
+      { name: "Peito de Frango Grelhado (100g)", kcal: 159, p: 32, c: 0, g: 3, fastOk: false },
+      { name: "Carne Moída Patinho Refogada (100g)", kcal: 219, p: 35, c: 0, g: 7, fastOk: false },
+      { name: "Bife de Contrafilé Grelhado (100g)", kcal: 245, p: 30, c: 0, g: 13, fastOk: false },
+      { name: "Filé de Tilápia Grelhado (100g)", kcal: 128, p: 26, c: 0, g: 3, fastOk: false },
+      { name: "Salmão Grelhado (100g)", kcal: 208, p: 20, c: 0, g: 13, fastOk: false },
+      { name: "Salada Verde com Tomate e Pepino", kcal: 35, p: 1, c: 7, g: 0, fastOk: false },
+      { name: "Azeite de Oliva Extra Virgem (1 col. chá)", kcal: 44, p: 0, c: 0, g: 5, fastOk: false },
+      { name: "Batata Doce Cozida (100g)", kcal: 77, p: 1, c: 18, g: 0, fastOk: false },
+      { name: "Batata Inglesa Cozida ou Airfryer (100g)", kcal: 86, p: 2, c: 20, g: 0, fastOk: false },
+      { name: "Macarrão Cozido Simples (100g)", kcal: 158, p: 5, c: 31, g: 1, fastOk: false },
+      { name: "Banana Prata (1 unidade média)", kcal: 89, p: 1, c: 23, g: 0, fastOk: false },
+      { name: "Maçã Fuji (1 unidade média)", kcal: 72, p: 0, c: 19, g: 0, fastOk: false },
+      { name: "Mamão Papaia (1/2 unidade - 150g)", kcal: 60, p: 1, c: 15, g: 0, fastOk: false },
+      { name: "Melancia (1 fatia média - 200g)", kcal: 60, p: 1, c: 15, g: 0, fastOk: false },
+      { name: "Morango Fresco (10 unidades - 100g)", kcal: 32, p: 1, c: 8, g: 0, fastOk: false },
+      { name: "Abacate (2 col. sopa - 60g)", kcal: 96, p: 1, c: 5, g: 9, fastOk: false },
+      { name: "Açaí Puro sem Xarope (200ml)", kcal: 116, p: 2, c: 12, g: 8, fastOk: false },
+      { name: "Açaí Tradicional com Xarope (300ml)", kcal: 330, p: 3, c: 58, g: 10, fastOk: false },
+      { name: "Iogurte Natural Desnatado Nestlé/Itambé (170g)", kcal: 75, p: 7, c: 10, g: 0, fastOk: false },
+      { name: "YoPRO Bebida Láctea 15g Proteína (250ml)", kcal: 145, p: 15, c: 14, g: 3, fastOk: false },
+      { name: "Whey Protein Concentrado (1 scoop - 30g)", kcal: 120, p: 24, c: 3, g: 2, fastOk: false },
+      { name: "Barra de Proteína Bold (1 unidade - 60g)", kcal: 215, p: 20, c: 18, g: 7, fastOk: false },
+      { name: "Pão de Queijo Médio (1 unidade - 40g)", kcal: 132, p: 3, c: 14, g: 7, fastOk: false },
+      { name: "Coxinha de Frango Média (100g)", kcal: 283, p: 11, c: 31, g: 13, fastOk: false },
+      { name: "Pastel de Queijo Frito (1 unidade)", kcal: 310, p: 9, c: 28, g: 18, fastOk: false },
+      { name: "Pizza Mussarela (1 fatia média)", kcal: 265, p: 12, c: 28, g: 11, fastOk: false },
+      { name: "Hambúrguer Big Mac McDonald's", kcal: 504, p: 25, c: 42, g: 26, fastOk: false },
+      { name: "Batata Frita Média McDonald's", kcal: 323, p: 4, c: 42, g: 15, fastOk: false },
+      { name: "Chocolate Bis Lacta (1 unidade)", kcal: 37, p: 0, c: 5, g: 2, fastOk: false },
+      { name: "Chocolate 70% Cacau (2 quadradinhos - 20g)", kcal: 112, p: 2, c: 8, g: 8, fastOk: false },
+      { name: "Brigadeiro Tradicional (1 unidade - 20g)", kcal: 78, p: 1, c: 12, g: 3, fastOk: false },
+      { name: "Pipoca Estourada sem Óleo (1 xícara)", kcal: 31, p: 1, c: 6, g: 0, fastOk: false },
+      { name: "Suco de Laranja Natural (200ml)", kcal: 90, p: 1, c: 21, g: 0, fastOk: false }
+    ];
+
+    // =========================================================================
+    // 2. PROCESSOS DO CORPO HORA A HORA
+    // =========================================================================
+    const BODY_STAGES = [
+      { min: 0, max: 4, title: "Digestão e queda inicial da insulina (0–4h)", desc: "Seu organismo finaliza a digestão da última refeição e inicia a estabilização da glicose e da insulina." },
+      { min: 4, max: 8, title: "Uso do glicogênio hepático (4–8h)", desc: "Com a insulina mais baixa, o corpo passa a usar as reservas de energia armazenadas no fígado." },
+      { min: 8, max: 12, title: "Transição metabólica para queima de gordura (8–12h)", desc: "O estoque de glicogênio diminui e o organismo começa a mobilizar células de gordura como combustível." },
+      { min: 12, max: 16, title: "Cetose leve e lipólise ativa (12–16h)", desc: "Produção inicial de corpos cetônicos, acelerando a queima de gordura e trazendo mais saciedade." },
+      { min: 16, max: 20, title: "Autofagia celular e foco mental (16–20h)", desc: "Suas células ativam a limpeza e reciclagem interna, reduzindo inflamações e aumentando a clareza mental." },
+      { min: 20, max: 999, title: "Autofagia profunda e renovação (20h+)", desc: "Renovação celular intensa e alta sensibilidade à insulina. Continue bebendo bastante água!" }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL + MOTOR DE SINCRONIZAÇÃO AUTOMÁTICA GITHUB GIST
+    // =========================================================================
+    const LOCAL_STATE_KEY = "mjn_app_state_v3";
+    const GH_TOKEN_KEY = "mjn_gh_token";
+    const GH_GIST_ID_KEY = "mjn_gh_gist_id";
+    const GIST_DESCRIPTION = "MEU_JEJUM_NUTRI_SYNC_V1";
+    const GIST_FILENAME = "meu-jejum-data.json";
+
+    const getTodayDateStr = () => new Date().toISOString().slice(0, 10);
+
+    const createDefaultState = () => ({
+      updatedAt: 0,
+      darkMode: false,
+      geminiApiKey: "",
+      fasting: {
+        active: true,
+        startTime: Date.now() - (2 * 3600 * 1000 + 15 * 60 * 1000),
+        targetHours: 12,
+        notifiedMilestones: []
+      },
+      completedDays: [],
+      waterLog: {},
+      foodLog: {},
+      plan: {
+        startWeight: 70.0,
+        targetWeight: 60.0,
+        months: 6,
+        dailyKcal: 1200,
+        tripName: "Meta da Viagem ✨",
+        tripDate: ""
+      },
+      weightHistory: [
+        { date: getTodayDateStr(), weight: 70.0, waist: null, mood: "Focada 🎯" }
+      ],
+      selectedMood: "Focada 🎯",
+      chatHistory: [
+        {
+          role: "ai",
+          text: "Oi! 💕 Sou sua Coach pessoal de jejum e nutrição. Estou conectada ao seu cronômetro, às suas calorias e à sua sincronização na nuvem. Pergunte se pode tomar Coca Zero, Baré ou Sukita Zero, conte seu humor ou peça ideias leves!"
+        }
+      ]
+    });
+
+    let appState = loadLocalState();
+    let pendingPhotoEntry = null;
+    let pushDebounceTimer = null;
+    let pollTimer = null;
+    let timerLoop = null;
+    let isSyncingNow = false;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          fasting: { ...def.fasting, ...(parsed.fasting || {}) },
+          plan: { ...def.plan, ...(parsed.plan || {}) }
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    // Salva localmente com timestamp e dispara push debounced (1.5s) para o GitHub
+    function commitStateChange(skipCloudPush = false) {
+      if (!skipCloudPush) {
+        appState.updatedAt = Date.now();
+      }
+      localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(appState));
+
+      if (!skipCloudPush && getGitHubToken()) {
+        setCloudPillState("syncing", "Sincronizando...");
+        if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
+        pushDebounceTimer = setTimeout(() => {
+          pushStateToGitHub();
+        }, 1500);
+      }
+    }
+
+    function getGitHubToken() {
+      return (localStorage.getItem(GH_TOKEN_KEY) || "").trim();
+    }
+
+    function getStoredGistId() {
+      return (localStorage.getItem(GH_GIST_ID_KEY) || "").trim();
+    }
+
+    function setCloudPillState(status, labelText) {
+      const dot = document.getElementById("cloud-status-dot");
+      const text = document.getElementById("cloud-status-text");
+      const badge = document.getElementById("sync-card-badge");
+
+      text.textContent = labelText;
+      if (status === "ok") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        badge.textContent = "Nuvem OK ✓";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300";
+      } else if (status === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-[#EC407A] animate-ping";
+        badge.textContent = "Sincronizando...";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FCE4EC] text-[#EC407A]";
+      } else if (status === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        badge.textContent = "Erro Token";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        badge.textContent = "Offline";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-[#211B25] text-slate-500";
+      }
+    }
+
+    function showSyncError(msg) {
+      const el = document.getElementById("sync-error-msg");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.classList.remove("hidden");
+        el.textContent = msg;
+      }
+    }
+
+    async function connectAndSyncGitHub() {
+      const tokenVal = document.getElementById("gh-token-input").value.trim();
+      if (!tokenVal) {
+        showSyncError("Cole o seu Personal Access Token do GitHub antes de conectar.");
+        return;
+      }
+      localStorage.setItem(GH_TOKEN_KEY, tokenVal);
+      localStorage.removeItem(GH_GIST_ID_KEY);
+      showSyncError("");
+      await syncWithGitHub(true);
+    }
+
+    async function manualSyncNow() {
+      if (!getGitHubToken()) {
+        showSyncError("Nenhum token do GitHub configurado ainda.");
+        return;
+      }
+      showSyncError("");
+      await syncWithGitHub(true);
+    }
+
+    function disconnectGitHubSync() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      localStorage.removeItem(GH_GIST_ID_KEY);
+      document.getElementById("gh-token-input").value = "";
+      document.getElementById("sync-meta-footer").classList.add("hidden");
+      document.getElementById("sync-last-time").textContent = "Desconectado — dados apenas neste aparelho";
+      setCloudPillState("local", "Local");
+      showSyncError("");
+      showToast("Nuvem desconectada", "Seus dados continuam salvos localmente neste aparelho.");
+    }
+
+    // Sincronização principal: localiza Gist, compara updatedAt e mescla/envia
+    async function syncWithGitHub(showFeedback = false) {
+      const token = getGitHubToken();
+      if (!token || isSyncingNow) return;
+
+      isSyncingNow = true;
+      setCloudPillState("syncing", "Sincronizando...");
+
+      try {
+        let gistId = getStoredGistId();
+        let gistData = null;
+
+        // 1. Se já temos gistId salvo, busca direto por ele
+        if (gistId) {
+          const resp = await fetch(`https://api.github.com/gists/${gistId}`, {
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json"
+            },
+            cache: "no-store"
+          });
+          if (resp.status === 401 || resp.status === 403) {
+            throw new Error("Token inválido ou sem permissão 'gist'. Gere um token Classic marcando a opção 'gist'.");
+          }
+          if (resp.ok) {
+            gistData = await resp.json();
+          } else {
+            gistId = "";
+            localStorage.removeItem(GH_GIST_ID_KEY);
+          }
+        }
+
+        // 2. Se não tinha gistId, lista os Gists do usuário procurando MEU_JEJUM_NUTRI_SYNC_V1
+        if (!gistData) {
+          const listResp = await fetch("https://api.github.com/gists?per_page=50", {
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json"
+            },
+            cache: "no-store"
+          });
+          if (listResp.status === 401 || listResp.status === 403) {
+            throw new Error("Token inválido ou expirado. Verifique o token copiado do GitHub.");
+          }
+          if (!listResp.ok) {
+            throw new Error(`Erro de conexão com GitHub (${listResp.status}).`);
+          }
+          const list = await listResp.json();
+          const found = list.find(g => g.description === GIST_DESCRIPTION && g.files && g.files[GIST_FILENAME]);
+          if (found) {
+            gistId = found.id;
+            localStorage.setItem(GH_GIST_ID_KEY, gistId);
+            const fullResp = await fetch(`https://api.github.com/gists/${gistId}`, {
+              headers: {
+                "Authorization": `Bearer ${token}`,
+                "Accept": "application/vnd.github+json"
+              },
+              cache: "no-store"
+            });
+            gistData = await fullResp.json();
+          }
+        }
+
+        // 3. Se o Gist existe na nuvem, compara timestamps
+        if (gistData && gistData.files && gistData.files[GIST_FILENAME]) {
+          const rawContent = gistData.files[GIST_FILENAME].content;
+          const cloudState = JSON.parse(rawContent);
+          const def = createDefaultState();
+          const mergedCloud = {
+            ...def,
+            ...cloudState,
+            fasting: { ...def.fasting, ...(cloudState.fasting || {}) },
+            plan: { ...def.plan, ...(cloudState.plan || {}) }
+          };
+
+          if ((mergedCloud.updatedAt || 0) > (appState.updatedAt || 0)) {
+            appState = mergedCloud;
+            commitStateChange(true);
+            refreshEntireUI();
+            if (showFeedback) showToast("Sincronizado da nuvem! ☁️", "Dados atualizados do seu outro aparelho.");
+          } else if ((appState.updatedAt || 0) > (mergedCloud.updatedAt || 0)) {
+            await pushStateToGitHub();
+            if (showFeedback) showToast("Nuvem atualizada! ☁️", "Seus dados deste aparelho foram enviados.");
+          } else {
+            if (showFeedback) showToast("Tudo em dia! ✨", "Seus aparelhos já estão 100% sincronizados.");
+          }
+        } else {
+          // 4. Não existe Gist ainda -> cria um novo Gist PRIVADO
+          if (!appState.updatedAt) appState.updatedAt = Date.now();
+          const createResp = await fetch("https://api.github.com/gists", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              description: GIST_DESCRIPTION,
+              public: false,
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(appState, null, 2)
+                }
+              }
+            })
+          });
+          if (!createResp.ok) {
+            throw new Error("Não foi possível criar o backup privado no GitHub. Confirme se marcou o escopo 'gist'.");
+          }
+          const created = await createResp.json();
+          gistId = created.id;
+          localStorage.setItem(GH_GIST_ID_KEY, gistId);
+          commitStateChange(true);
+          if (showFeedback) showToast("Nuvem GitHub conectada! 🎉", "Use o mesmo token no outro celular para sincronizar tudo.");
+        }
+
+        // Atualiza UI de status da nuvem
+        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("sync-last-time").textContent = `Sincronizado às ${nowStr}`;
+        document.getElementById("sync-gist-id-label").textContent = gistId;
+        document.getElementById("sync-meta-footer").classList.remove("hidden");
+        setCloudPillState("ok", "Nuvem OK");
+        showSyncError("");
+      } catch (err) {
+        setCloudPillState("error", "Erro Nuvem");
+        showSyncError(err.message || "Falha ao sincronizar com o GitHub.");
+      } finally {
+        isSyncingNow = false;
+      }
+    }
+
+    async function pushStateToGitHub() {
+      const token = getGitHubToken();
+      const gistId = getStoredGistId();
+      if (!token) return;
+      if (!gistId) {
+        await syncWithGitHub(false);
+        return;
+      }
+      try {
+        const resp = await fetch(`https://api.github.com/gists/${gistId}`, {
+          method: "PATCH",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(appState, null, 2)
+              }
+            }
+          })
+        });
+        if (!resp.ok) throw new Error("Falha ao enviar atualização.");
+        const nowStr = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("sync-last-time").textContent = `Sincronizado às ${nowStr}`;
+        setCloudPillState("ok", "Nuvem OK");
+        showSyncError("");
+      } catch (e) {
+        setCloudPillState("error", "Erro Nuvem");
+      }
+    }
+
+    // =========================================================================
+    // 4. INICIALIZAÇÃO, TEMA E NAVEGAÇÃO
+    // =========================================================================
+    function initApp() {
+      applyDarkModeUI();
+      refreshEntireUI();
+      lucide.createIcons();
+
+      if (timerLoop) clearInterval(timerLoop);
+      timerLoop = setInterval(renderFastingTimer, 1000);
+
+      // Inicia sincronização automática se houver token salvo
+      const savedToken = getGitHubToken();
+      if (savedToken) {
+        document.getElementById("gh-token-input").value = savedToken;
+        syncWithGitHub(false);
+      }
+
+      // Polling a cada 20s + sincronização ao voltar para a aba/app no celular
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (getGitHubToken() && !document.hidden) {
+          syncWithGitHub(false);
+        }
+      }, 20000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && getGitHubToken()) {
+          syncWithGitHub(false);
+        }
+      });
+    }
+
+    function refreshEntireUI() {
+      applyDarkModeUI();
+      renderWeeklyConsistency();
+      renderStagesDrawer();
+      renderFastingTimer();
+      renderHydrationUI();
+      renderCaloriesUI();
+      renderFoodSearch();
+      renderChatFeed();
+      renderMetaUI();
+      document.getElementById("gemini-key-input").value = appState.geminiApiKey || "";
+      document.getElementById("gemini-key-badge").textContent = appState.geminiApiKey ? "Ativa ✓" : "Opcional";
+    }
+
+    function applyDarkModeUI() {
+      const html = document.documentElement;
+      const metaTheme = document.getElementById("meta-theme-color");
+      const icon = document.getElementById("theme-icon");
+      if (appState.darkMode) {
+        html.classList.add("dark");
+        if (metaTheme) metaTheme.setAttribute("content", "#0D0B0E");
+        if (icon) icon.setAttribute("data-lucide", "sun");
+      } else {
+        html.classList.remove("dark");
+        if (metaTheme) metaTheme.setAttribute("content", "#FFF5F8");
+        if (icon) icon.setAttribute("data-lucide", "moon");
+      }
+      lucide.createIcons();
+    }
+
+    function toggleDarkMode() {
+      appState.darkMode = !appState.darkMode;
+      commitStateChange();
+      applyDarkModeUI();
+    }
+
+    function openTab(tabName) {
+      ["jejum", "calorias", "coach", "meta"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.classList.remove("text-[#EC407A]", "dark:text-[#F48FB1]", "bg-[#FCE4EC]/80", "dark:bg-[#F48FB1]/20");
+        btn.classList.add("text-slate-400");
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      const active = document.getElementById(`tab-btn-${tabName}`);
+      active.classList.remove("text-slate-400");
+      active.classList.add("text-[#EC407A]", "dark:text-[#F48FB1]", "bg-[#FCE4EC]/80", "dark:bg-[#F48FB1]/20");
+      lucide.createIcons();
+    }
+
+    function goToCloudSyncCard() {
+      openTab("meta");
+      document.getElementById("github-sync-card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 5. NOTIFICAÇÕES DO NAVEGADOR, SOM E TOAST
+    // =========================================================================
+    function showToast(title, msg) {
+      document.getElementById("toast-title").textContent = title;
+      document.getElementById("toast-msg").textContent = msg;
+      const el = document.getElementById("toast-banner");
+      el.classList.remove("hidden");
+      playSoftChime();
+      setTimeout(() => el.classList.add("hidden"), 6500);
+    }
+
+    function hideToast() {
+      document.getElementById("toast-banner").classList.add("hidden");
+    }
+
+    function playSoftChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function activateAndTestNotification() {
+      if (!("Notification" in window)) {
+        showToast("Aviso de Teste ✨", "Os alertas internos e sonoros de 5 em 5 horas estão ativos!");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          const title = "Notificações Ativas! 🎉";
+          const body = "Você será avisada na barra do celular a cada 5 horas de jejum!";
+          showToast(title, body);
+          try { new Notification(title, { body }); } catch (e) {}
+        } else {
+          showToast("Aviso Interno Ativo 🔔", "Libere 'Notificações' nas permissões do site no Chrome para receber na barra superior.");
+        }
+      });
+    }
+
+    function sendMilestoneAlert(title, body) {
+      showToast(title, body);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, { body }); } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 6. ABA 1: CRONÔMETRO DE JEJUM, MARCOS DE 5H E FASES DO CORPO
+    // =========================================================================
+    function renderFastingTimer() {
+      const { active, startTime, targetHours } = appState.fasting;
+      const select = document.getElementById("protocol-select");
+      select.value = [12, 14, 16, 18, 20].includes(Number(targetHours)) ? String(targetHours) : "custom";
+
+      const ring = document.getElementById("timer-ring");
+      const circumference = 590.62;
+      const btn = document.getElementById("btn-fast-action");
+      const badge = document.getElementById("fast-state-badge");
+
+      if (!active || !startTime) {
+        document.getElementById("timer-clock").textContent = "00:00:00";
+        document.getElementById("timer-percent").textContent = "Pronta para iniciar";
+        document.getElementById("timer-remaining").textContent = `Meta selecionada: ${targetHours}h`;
+        document.getElementById("start-time-label").textContent = "--:--";
+        document.getElementById("end-time-label").textContent = "--:--";
+        ring.style.strokeDashoffset = circumference;
+        badge.textContent = "Janela alimentar";
+        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Iniciar Jejum (${targetHours}h)</span>`;
+        renderMilestonesGrid(0);
+        updateBodyStageUI(0);
+        lucide.createIcons();
+        return;
+      }
+
+      const elapsedMs = Math.max(0, Date.now() - startTime);
+      const totalMs = targetHours * 3600 * 1000;
+      const elapsedHours = elapsedMs / 3600000;
+
+      const totalSec = Math.floor(elapsedMs / 1000);
+      const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      document.getElementById("timer-clock").textContent = `${hh}:${mm}:${ss}`;
+
+      const ratio = Math.min(1, elapsedMs / totalMs);
+      ring.style.strokeDashoffset = circumference * (1 - ratio);
+      document.getElementById("timer-percent").textContent = `${Math.round(ratio * 100)}% da meta`;
+
+      const remMs = Math.max(0, totalMs - elapsedMs);
+      if (remMs === 0) {
+        document.getElementById("timer-remaining").textContent = "Meta concluída! Parabéns 🎉";
+        badge.textContent = "Meta atingida ✨";
+      } else {
+        const remH = Math.floor(remMs / 3600000);
+        const remM = Math.floor((remMs % 3600000) / 60000);
+        document.getElementById("timer-remaining").textContent = `Faltam ${remH}h ${String(remM).padStart(2, "0")}m`;
+        badge.textContent = "Em jejum ativo";
+      }
+
+      document.getElementById("start-time-label").textContent = formatDateTimeBR(new Date(startTime));
+      document.getElementById("end-time-label").textContent = formatDateTimeBR(new Date(startTime + totalMs));
+
+      btn.innerHTML = `<i data-lucide="square" class="w-4 h-4"></i><span>Encerrar e Registrar Jejum</span>`;
+      lucide.createIcons();
+
+      evaluateMilestones(elapsedHours, targetHours);
+      renderMilestonesGrid(elapsedHours);
+      updateBodyStageUI(elapsedHours);
+    }
+
+    function formatDateTimeBR(d) {
+      const day = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      const time = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      return `${day} às ${time}`;
+    }
+
+    function evaluateMilestones(elapsedHours, targetHours) {
+      const checks = [
+        { key: "5h", h: 5, title: "5 horas de jejum! 🎉", msg: "Você completou 5h! Sua insulina já começou a cair. Beba um copo d'água! 💧" },
+        { key: "10h", h: 10, title: "10 horas concluídas! 🔥", msg: "Você completou 10h de jejum! Queima de gordura iniciada." },
+        { key: "15h", h: 15, title: "15 horas concluídas! ✨", msg: "Você completou 15h! Cetose leve e renovação celular ativadas." },
+        { key: "20h", h: 20, title: "20 horas concluídas! 🌸", msg: "Você completou 20h! Autofagia profunda em andamento." },
+        { key: "25h", h: 25, title: "25 horas concluídas! 🏆", msg: "Você ultrapassou 25h de jejum! Mantenha-se hidratada." },
+        { key: "goal", h: targetHours, title: `Meta de ${targetHours}h atingida! 🎊`, msg: `Parabéns! Você completou suas ${targetHours}h de jejum planejadas.` }
+      ];
+
+      let changed = false;
+      checks.forEach(item => {
+        if (elapsedHours >= item.h && !appState.fasting.notifiedMilestones.includes(item.key)) {
+          appState.fasting.notifiedMilestones.push(item.key);
+          changed = true;
+          sendMilestoneAlert(item.title, item.msg);
+        }
+      });
+      if (changed) commitStateChange();
+    }
+
+    function renderMilestonesGrid(elapsedHours) {
+      const row = document.getElementById("milestones-row");
+      const marks = [5, 10, 15, 20, 25];
+      row.innerHTML = marks.map(h => {
+        const reached = appState.fasting.active && elapsedHours >= h;
+        return `
+          <div class="py-2 px-1 rounded-2xl border text-center transition ${
+            reached
+              ? "bg-[#FCE4EC] dark:bg-[#F48FB1]/20 border-[#F48FB1] text-[#EC407A] dark:text-[#F48FB1]"
+              : "bg-[#FFF5F8] dark:bg-[#211B25] border-[#F8BBD0]/60 dark:border-[#2D2433] text-slate-400"
+          }">
+            <span class="font-display text-xs font-bold block">${h}h</span>
+            <span class="text-[9px] font-bold">${reached ? "OK ✓" : "Marco"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBodyStageUI(elapsedHours) {
+      const h = appState.fasting.active ? elapsedHours : 0;
+      const stage = BODY_STAGES.find(s => h >= s.min && h < s.max) || BODY_STAGES[0];
+      document.getElementById("active-stage-title").textContent = stage.title;
+      document.getElementById("active-stage-desc").textContent = stage.desc;
+    }
+
+    function renderStagesDrawer() {
+      const drawer = document.getElementById("all-stages-drawer");
+      drawer.innerHTML = BODY_STAGES.map(s => `
+        <div class="p-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25]">
+          <p class="text-[11px] font-bold text-[#EC407A] dark:text-[#F48FB1]">${s.title}</p>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${s.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function toggleAllStages() {
+      document.getElementById("all-stages-drawer").classList.toggle("hidden");
+    }
+
+    function toggleFastingState() {
+      if (appState.fasting.active) {
+        const hrs = (Date.now() - appState.fasting.startTime) / 3600000;
+        const today = getTodayDateStr();
+        if (hrs >= 1 && !appState.completedDays.includes(today)) {
+          appState.completedDays.push(today);
+        }
+        appState.fasting.active = false;
+        appState.fasting.startTime = null;
+        appState.fasting.notifiedMilestones = [];
+        commitStateChange();
+        renderWeeklyConsistency();
+        renderFastingTimer();
+        showToast("Jejum registrado! 🌸", `Você completou ${hrs.toFixed(1)}h. Bom apetite na sua janela alimentar!`);
+      } else {
+        appState.fasting.active = true;
+        appState.fasting.startTime = Date.now();
+        appState.fasting.notifiedMilestones = [];
+        commitStateChange();
+        renderWeeklyConsistency();
+        renderFastingTimer();
+        showToast("Jejum iniciado! ✨", `Cronômetro de ${appState.fasting.targetHours}h ativo e sincronizado.`);
+      }
+    }
+
+    function onProtocolChange(val) {
+      if (val === "custom") {
+        document.getElementById("modal-custom-hours").classList.remove("hidden");
+        document.getElementById("modal-custom-hours").classList.add("flex");
+        return;
+      }
+      appState.fasting.targetHours = Number(val);
+      commitStateChange();
+      renderFastingTimer();
+    }
+
+    function closeCustomHoursModal() {
+      document.getElementById("modal-custom-hours").classList.add("hidden");
+      document.getElementById("modal-custom-hours").classList.remove("flex");
+      renderFastingTimer();
+    }
+
+    function confirmCustomHours() {
+      const h = Math.max(1, Math.min(72, Number(document.getElementById("input-custom-hours").value) || 15));
+      appState.fasting.targetHours = h;
+      commitStateChange();
+      closeCustomHoursModal();
+    }
+
+    function openEditStartModal() {
+      if (!appState.fasting.active) {
+        toggleFastingState();
+        return;
+      }
+      const d = new Date(appState.fasting.startTime - new Date().getTimezoneOffset() * 60000);
+      document.getElementById("input-edit-start").value = d.toISOString().slice(0, 16);
+      document.getElementById("modal-edit-start").classList.remove("hidden");
+      document.getElementById("modal-edit-start").classList.add("flex");
+    }
+
+    function closeEditStartModal() {
+      document.getElementById("modal-edit-start").classList.add("hidden");
+      document.getElementById("modal-edit-start").classList.remove("flex");
+    }
+
+    function confirmEditStart() {
+      const val = document.getElementById("input-edit-start").value;
+      if (val) {
+        appState.fasting.startTime = new Date(val).getTime();
+        appState.fasting.notifiedMilestones = [];
+        commitStateChange();
+        renderFastingTimer();
+      }
+      closeEditStartModal();
+    }
+
+    function renderWeeklyConsistency() {
+      const container = document.getElementById("week-pills-container");
+      const labels = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const now = new Date();
+      let count = 0;
+      let html = "";
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const done = appState.completedDays.includes(key) || (i === 0 && appState.fasting.active);
+        if (done) count++;
+
+        html += `
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-semibold">${labels[d.getDay()]}</span>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold transition ${
+              done
+                ? "bg-gradient-to-br from-[#F8BBD0] to-[#F48FB1] text-white"
+                : "bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-slate-400"
+            }">
+              ${done ? "✓" : d.getDate()}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      document.getElementById("streak-badge").textContent = `🔥 ${Math.max(count, appState.completedDays.length)}d seguidos`;
+    }
+
+    // =========================================================================
+    // 7. HIDRATAÇÃO INTELIGENTE
+    // =========================================================================
+    function getLatestWeight() {
+      if (appState.weightHistory.length > 0) {
+        return Number(appState.weightHistory[appState.weightHistory.length - 1].weight) || appState.plan.startWeight;
+      }
+      return appState.plan.startWeight;
+    }
+
+    function renderHydrationUI() {
+      const w = getLatestWeight();
+      const goalMl = Math.round(w * 35);
+      const currentMl = appState.waterLog[getTodayDateStr()] || 0;
+      const pct = Math.min(100, Math.round((currentMl / goalMl) * 100));
+
+      document.getElementById("water-formula-label").textContent = `35 ml × ${w.toFixed(1)} kg`;
+      document.getElementById("water-now-text").textContent = `${currentMl.toLocaleString("pt-BR")} ml`;
+      document.getElementById("water-target-text").textContent = `/ ${goalMl.toLocaleString("pt-BR")} ml`;
+      document.getElementById("water-progress-bar").style.width = `${pct}%`;
+    }
+
+    function adjustWater(deltaMl) {
+      const k = getTodayDateStr();
+      const next = Math.max(0, (appState.waterLog[k] || 0) + deltaMl);
+      appState.waterLog[k] = next;
+      commitStateChange();
+      renderHydrationUI();
+    }
+
+    // =========================================================================
+    // 8. ABA 2: CALORIAS, SCANNER POR FOTO (COMPRESSÃO CANVAS) E BANCO BRASILEIRO
+    // =========================================================================
+    function getTodayFoodItems() {
+      return appState.foodLog[getTodayDateStr()] || [];
+    }
+
+    function renderCaloriesUI() {
+      const items = getTodayFoodItems();
+      const target = Number(appState.plan.dailyKcal) || 1200;
+      const sums = items.reduce((acc, it) => {
+        acc.kcal += Number(it.kcal) || 0;
+        acc.p += Number(it.p) || 0;
+        acc.c += Number(it.c) || 0;
+        acc.g += Number(it.g) || 0;
+        return acc;
+      }, { kcal: 0, p: 0, c: 0, g: 0 });
+
+      const remaining = Math.max(0, target - sums.kcal);
+      const pct = Math.min(100, Math.round((sums.kcal / target) * 100));
+
+      document.getElementById("cal-used-text").textContent = Math.round(sums.kcal);
+      document.getElementById("cal-target-text").textContent = target.toLocaleString("pt-BR");
+      document.getElementById("cal-left-pill").textContent = `Restam ${Math.round(remaining)} kcal`;
+      document.getElementById("jejum-free-kcal-badge").textContent = `${Math.round(remaining)} kcal livres`;
+      document.getElementById("cal-bar-fill").style.width = `${pct}%`;
+
+      document.getElementById("macro-prot-val").textContent = `${Math.round(sums.p)}g`;
+      document.getElementById("macro-carb-val").textContent = `${Math.round(sums.c)}g`;
+      document.getElementById("macro-fat-val").textContent = `${Math.round(sums.g)}g`;
+
+      const logEl = document.getElementById("today-food-log");
+      document.getElementById("logged-count-text").textContent = `${items.length} ${items.length === 1 ? "item" : "itens"}`;
+
+      if (items.length === 0) {
+        logEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Nenhum alimento registrado ainda hoje.</p>`;
+        return;
+      }
+
+      logEl.innerHTML = items.map((it, idx) => `
+        <div class="p-3 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${it.name}</p>
+            <p class="text-[10px] text-slate-400">${it.time} • P: ${it.p}g | C: ${it.c}g | G: ${it.g}g</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-bold text-[#EC407A] dark:text-[#F48FB1]">${it.kcal} kcal</span>
+            <button onclick="deleteFoodLog(${idx})" class="p-1 text-slate-400 hover:text-rose-500">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    function logFoodItem(name, kcal, p, c, g, fastOk) {
+      const k = getTodayDateStr();
+      if (!appState.foodLog[k]) appState.foodLog[k] = [];
+      const time = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      appState.foodLog[k].unshift({ name, kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), g: Math.round(g), time });
+      commitStateChange();
+      renderCaloriesUI();
+
+      if (appState.fasting.active && !fastOk) {
+        showToast("Atenção ao Jejum ⚠️", `${name} (${Math.round(kcal)} kcal) quebra o jejum calórico se consumido agora.`);
+      } else {
+        showToast("Registrado! ✨", `${name} (${Math.round(kcal)} kcal) salvo e sincronizado.`);
+      }
+    }
+
+    function deleteFoodLog(index) {
+      const k = getTodayDateStr();
+      if (appState.foodLog[k]) {
+        appState.foodLog[k].splice(index, 1);
+        commitStateChange();
+        renderCaloriesUI();
+      }
+    }
+
+    function renderFoodSearch() {
+      const q = document.getElementById("food-query-input").value.trim().toLowerCase();
+      const mult = Number(document.getElementById("portion-multiplier").value) || 1;
+      const box = document.getElementById("food-list-container");
+
+      const results = q
+        ? FOODS_DB.filter(f => f.name.toLowerCase().includes(q))
+        : FOODS_DB.slice(0, 10);
+
+      if (results.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Item não está na lista rápida. Toque no botão <strong>IA</strong> acima para buscar qualquer produto do mundo!</p>`;
+        return;
+      }
+
+      box.innerHTML = results.map(f => {
+        const kcal = Math.round(f.kcal * mult);
+        const p = Math.round(f.p * mult);
+        const c = Math.round(f.c * mult);
+        const g = Math.round(f.g * mult);
+        const labelName = mult === 1 ? f.name : `${mult}x ${f.name}`;
+
+        return `
+          <div class="p-2.5 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 dark:text-white truncate">${labelName}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] font-bold text-[#EC407A] dark:text-[#F48FB1]">${kcal} kcal</span>
+                <span class="text-[10px] px-2 py-0.2 rounded-full font-semibold ${
+                  f.fastOk
+                    ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+                    : "bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                }">
+                  ${f.fastOk ? "Pode no jejum" : "Quebra o jejum"}
+                </span>
+              </div>
+            </div>
+            <button onclick='logFoodItem(${JSON.stringify(labelName)}, ${kcal}, ${p}, ${c}, ${g}, ${f.fastOk})' class="w-8 h-8 rounded-xl bg-white dark:bg-[#17131A] border border-[#F8BBD0] dark:border-[#2D2433] text-[#EC407A] dark:text-[#F48FB1] flex items-center justify-center shrink-0 font-bold">
+              +
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function queryFoodOnlineAI() {
+      const q = document.getElementById("food-query-input").value.trim();
+      if (!q) return;
+      const box = document.getElementById("food-list-container");
+
+      if (!appState.geminiApiKey) {
+        box.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-300 p-3 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25]">Cole sua chave gratuita da API Gemini na aba <strong>Meta & Nuvem</strong> para consultar qualquer marca do mundo pela IA.</p>`;
+        return;
+      }
+
+      box.innerHTML = `<p class="text-xs text-[#EC407A] text-center py-3 animate-pulse">Consultando "${q}" na IA...</p>`;
+      try {
+        const prompt = `Retorne apenas um JSON puro sem crases com os valores nutricionais aproximados de uma porção padrão de: "${q}". Formato exato: {"name":"Nome completo com porção","kcal":100,"p":5,"c":10,"g":3,"fastOk":false}`;
+        const raw = await callGeminiAPI(prompt);
+        const item = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        box.innerHTML = `
+          <div class="p-3 rounded-2xl bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F48FB1] flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-800 dark:text-white">${item.name}</p>
+              <span class="text-[11px] font-bold text-[#EC407A]">${item.kcal} kcal</span>
+              <span class="text-[10px] ml-1 px-2 py-0.5 rounded-full ${item.fastOk ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${item.fastOk ? "Pode no jejum" : "Quebra o jejum"}</span>
+            </div>
+            <button onclick='logFoodItem(${JSON.stringify(item.name)}, ${item.kcal}, ${item.p}, ${item.c}, ${item.g}, ${item.fastOk})' class="px-3 py-2 rounded-xl bg-[#EC407A] text-white text-xs font-bold">+ Add</button>
+          </div>`;
+      } catch (e) {
+        box.innerHTML = `<p class="text-xs text-rose-500 text-center py-3">Não foi possível consultar agora. Verifique sua chave Gemini.</p>`;
+      }
+    }
+
+    // Comprime imagem no Canvas e envia para Gemini Vision
+    function handleImageSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = 800;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          const base64Only = compressedDataUrl.split(",")[1];
+
+          await analyzeFoodPhotoWithAI(compressedDataUrl, base64Only);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeFoodPhotoWithAI(previewUrl, base64Data) {
+      const card = document.getElementById("photo-result-card");
+      document.getElementById("photo-thumb").src = previewUrl;
+      card.classList.remove("hidden");
+      document.getElementById("btn-save-photo-food").classList.add("hidden");
+      document.getElementById("photo-fit-badge").classList.add("hidden");
+      document.getElementById("photo-item-alt").classList.add("hidden");
+
+      const fastBadge = document.getElementById("photo-fast-badge");
+      fastBadge.textContent = "Analisando foto...";
+      fastBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-[#EC407A]";
+      document.getElementById("photo-item-title").textContent = "Identificando comida ou marca...";
+      document.getElementById("photo-item-macros").textContent = "Calculando calorias...";
+      document.getElementById("photo-item-verdict").textContent = "";
+
+      const freeKcal = Math.max(0, appState.plan.dailyKcal - getTodayFoodItems().reduce((s, i) => s + i.kcal, 0));
+
+      if (!appState.geminiApiKey) {
+        pendingPhotoEntry = { name: "Item da Foto (Configure chave Gemini)", kcal: 150, p: 8, c: 18, g: 5, fastOk: false };
+        fastBadge.textContent = "Chave Gemini não configurada";
+        document.getElementById("photo-item-title").textContent = "Foto pronta para análise!";
+        document.getElementById("photo-item-macros").textContent = "Cole sua chave Gemini em Meta & Nuvem";
+        document.getElementById("photo-item-verdict").textContent = "Para identificar automaticamente marcas brasileiras (Coca-Cola Zero, Baré Zero, Sukita Zero) ou calcular as calorias exatas do seu prato pela foto, adicione sua chave gratuita do Google AI Studio na aba Meta & Nuvem.";
+        document.getElementById("btn-save-photo-food").classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const prompt = `Você é uma nutricionista brasileira analisando uma foto enviada pela usuária.
+Contexto atual dela:
+- Status do jejum: ${appState.fasting.active ? "EM JEJUM ATIVO" : "JANELA ALIMENTAR (FORA DO JEJUM)"}
+- Calorias livres hoje: ${freeKcal} kcal (Meta diária: ${appState.plan.dailyKcal} kcal)
+
+Identifique o alimento ou bebida/marca brasileira (como Coca-Cola Zero, Baré Zero, Sukita Zero, tapioca, prato feito, etc.).
+Responda APENAS um JSON puro sem crases neste formato exato:
+{
+  "name": "Nome exato do alimento ou bebida com porção",
+  "kcal": 0,
+  "p": 0,
+  "c": 0,
+  "g": 0,
+  "fastOk": true,
+  "goodOptionNow": true,
+  "verdict": "Diga claramente: 'Segundo os registros, tem X calorias', se pode consumir em jejum e se é uma boa opção agora ou se deve evitar.",
+  "alternatives": "Se for calórico ou quebrar o jejum, dê 2 exemplos práticos de substituição mais leve; se for zero/leve, deixe vazio."
+}`;
+
+        const raw = await callGeminiAPI(prompt, base64Data);
+        const res = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        pendingPhotoEntry = res;
+
+        fastBadge.textContent = res.fastOk ? "✓ Pode consumir em jejum" : "⚠️ Quebra o jejum";
+        fastBadge.className = res.fastOk
+          ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"
+          : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700";
+
+        const fitBadge = document.getElementById("photo-fit-badge");
+        fitBadge.classList.remove("hidden");
+        fitBadge.textContent = res.goodOptionNow ? "Boa opção agora ✨" : "Evite agora";
+        fitBadge.className = res.goodOptionNow
+          ? "px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-[#EC407A]"
+          : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700";
+
+        document.getElementById("photo-item-title").textContent = res.name;
+        document.getElementById("photo-item-macros").textContent = `${res.kcal} kcal • P: ${res.p}g | C: ${res.c}g | G: ${res.g}g`;
+        document.getElementById("photo-item-verdict").textContent = res.verdict;
+
+        if (res.alternatives) {
+          const altEl = document.getElementById("photo-item-alt");
+          altEl.classList.remove("hidden");
+          altEl.innerHTML = `💡 <strong>Tente comer outra coisa:</strong> ${res.alternatives}`;
+        }
+        document.getElementById("btn-save-photo-food").classList.remove("hidden");
+      } catch (err) {
+        fastBadge.textContent = "Erro na análise";
+        document.getElementById("photo-item-title").textContent = "Não foi possível ler a foto";
+        document.getElementById("photo-item-verdict").textContent = "Confira sua internet ou se a chave da API Gemini está válida na aba Meta & Nuvem.";
+      }
+    }
+
+    function confirmAddPhotoFood() {
+      if (!pendingPhotoEntry) return;
+      logFoodItem(pendingPhotoEntry.name, pendingPhotoEntry.kcal, pendingPhotoEntry.p, pendingPhotoEntry.c, pendingPhotoEntry.g, pendingPhotoEntry.fastOk);
+      document.getElementById("btn-save-photo-food").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 9. ABA 3: COACH IA CONTEXTUAL (SINCRONIZADA)
+    // =========================================================================
+    function renderChatFeed() {
+      const feed = document.getElementById("chat-feed");
+      feed.innerHTML = appState.chatHistory.map(m => {
+        const isUser = m.role === "user";
+        return `
+          <div class="flex ${isUser ? "justify-end" : "justify-start"}">
+            <div class="max-w-[85%] px-3.5 py-2.5 rounded-2xl leading-relaxed ${
+              isUser
+                ? "bg-gradient-to-r from-[#F48FB1] to-[#EC407A] text-white rounded-br-sm font-medium"
+                : "bg-[#FFF5F8] dark:bg-[#211B25] border border-[#F8BBD0] dark:border-[#2D2433] text-slate-700 dark:text-slate-200 rounded-bl-sm"
+            }">
+              ${m.text.replace(/\n/g, "<br>")}
+            </div>
+          </div>
+        `;
+      }).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function triggerQuickChat(msg) {
+      document.getElementById("coach-input").value = msg;
+      sendCoachMessage();
+    }
+
+    function resetChatHistory() {
+      appState.chatHistory = [createDefaultState().chatHistory[0]];
+      commitStateChange();
+      renderChatFeed();
+    }
+
+    async function sendCoachMessage() {
+      const input = document.getElementById("coach-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      appState.chatHistory.push({ role: "user", text });
+      commitStateChange();
+      renderChatFeed();
+
+      const elapsedHrs = appState.fasting.active ? ((Date.now() - appState.fasting.startTime) / 3600000).toFixed(1) : "0";
+      const usedKcal = getTodayFoodItems().reduce((s, i) => s + i.kcal, 0);
+      const freeKcal = Math.max(0, appState.plan.dailyKcal - usedKcal);
+      const waterMl = appState.waterLog[getTodayDateStr()] || 0;
+
+      if (!appState.geminiApiKey) {
+        const offlineAnswer = buildSmartLocalReply(text, elapsedHrs, freeKcal);
+        appState.chatHistory.push({ role: "ai", text: offlineAnswer });
+        commitStateChange();
+        renderChatFeed();
+        return;
+      }
+
+      appState.chatHistory.push({ role: "ai", text: "Pensando..." });
+      renderChatFeed();
+
+      try {
+        const contextPrompt = `Você é a Coach pessoal de jejum intermitente e nutrição brasileira da usuária.
+Dados ao vivo dela:
+- Jejum: ${appState.fasting.active ? `Ativo há ${elapsedHrs}h (Protocolo: ${appState.fasting.targetHours}h)` : "Janela alimentar (fora do jejum)"}
+- Calorias hoje: ${usedKcal} kcal consumidas | Restam ${freeKcal} kcal da meta de ${appState.plan.dailyKcal} kcal
+- Água hoje: ${waterMl} ml
+- Peso atual: ${getLatestWeight()} kg | Peso meta: ${appState.plan.targetWeight} kg | Objetivo: ${appState.plan.tripName}
+- Humor atual: ${appState.selectedMood}
+Responda em português do Brasil de forma acolhedora, prática e direta (máximo 4 linhas).
+
+Mensagem da usuária: ${text}`;
+
+        const reply = await callGeminiAPI(contextPrompt);
+        appState.chatHistory[appState.chatHistory.length - 1].text = reply;
+      } catch (e) {
+        appState.chatHistory[appState.chatHistory.length - 1].text = buildSmartLocalReply(text, elapsedHrs, freeKcal);
+      }
+
+      commitStateChange();
+      renderChatFeed();
+    }
+
+    function buildSmartLocalReply(q, elapsedHrs, freeKcal) {
+      const l = q.toLowerCase();
+      if (l.includes("coca") || l.includes("baré") || l.includes("bare") || l.includes("sukita") || l.includes("zero")) {
+        return `Pode sim! 💕 **Coca-Cola Zero, Sukita Zero e Baré Zero** têm 0 kcal e não quebram o jejum calórico. Evite apenas as versões normais com açúcar e intercale com água pura!`;
+      }
+      if (l.includes("ritmo") || l.includes("10 kg") || l.includes("peso")) {
+        const diff = Math.max(0, getLatestWeight() - appState.plan.targetWeight).toFixed(1);
+        return `Faltam **${diff} kg** para sua meta de **${appState.plan.targetWeight} kg** no plano de ${appState.plan.months} meses! Mantendo o jejum diário e suas ${appState.plan.dailyKcal} kcal, você segue num ritmo seguro e constante. 🌸`;
+      }
+      if (l.includes("comer") || l.includes("abrir") || l.includes("quebrar")) {
+        return `Você tem **${freeKcal} kcal livres** hoje! Para abrir o jejum sem pico de insulina, prefira **2 ovos mexidos + mamão** (215 kcal) ou **tapioca com queijo minas** (240 kcal). 🥗`;
+      }
+      if (l.includes("evento") || l.includes("viagem") || l.includes("saída")) {
+        return `Para organizar sua rotina rumo à **${appState.plan.tripName}**, você pode ajustar o horário de início tocando no lápis do cronômetro ou usar o protocolo de 12h/14h no dia do evento. ✨`;
+      }
+      return `Você está com **${elapsedHrs}h de jejum** e **${freeKcal} kcal livres** hoje (Humor: ${appState.selectedMood}). Me conte como está se sentindo ou o que pretende comer! 💕`;
+    }
+
+    async function callGeminiAPI(promptText, base64Image = null) {
+      const parts = [{ text: promptText }];
+      if (base64Image) {
+        parts.push({ inlineData: { mimeType: "image/jpeg", data: base64Image } });
+      }
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts }] })
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error("Gemini API Error");
+      return json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    }
+
+    // =========================================================================
+    // 10. ABA 4: META, PESO/HUMOR, GRÁFICO SVG, CHAVE GEMINI & BACKUP
+    // =========================================================================
+    function saveGeminiApiKey() {
+      appState.geminiApiKey = document.getElementById("gemini-key-input").value.trim();
+      commitStateChange();
+      document.getElementById("gemini-key-badge").textContent = appState.geminiApiKey ? "Ativa ✓" : "Opcional";
+      showToast("Chave Gemini salva! 🔑", "Ela também será sincronizada automaticamente com seus outros aparelhos.");
+    }
+
+    function pickMood(mood) {
+      appState.selectedMood = mood;
+      commitStateChange();
+      highlightSelectedMood();
+    }
+
+    function highlightSelectedMood() {
+      document.querySelectorAll(".mood-pill").forEach(btn => {
+        if (btn.textContent.trim() === appState.selectedMood.split(" ").reverse().join(" ").trim() || btn.textContent.includes(appState.selectedMood.split(" ")[0])) {
+          btn.classList.add("border-[#EC407A]", "bg-[#FCE4EC]", "dark:bg-[#F48FB1]/25", "font-bold");
+        } else {
+          btn.classList.remove("border-[#EC407A]", "bg-[#FCE4EC]", "dark:bg-[#F48FB1]/25", "font-bold");
+        }
+      });
+    }
+
+    function recordCheckin() {
+      const wVal = parseFloat(document.getElementById("input-checkin-weight").value);
+      const waistVal = parseFloat(document.getElementById("input-checkin-waist").value);
+      const weight = !isNaN(wVal) && wVal > 20 ? wVal : getLatestWeight();
+      const today = getTodayDateStr();
+
+      const idx = appState.weightHistory.findIndex(x => x.date === today);
+      const row = {
+        date: today,
+        weight,
+        waist: !isNaN(waistVal) && waistVal > 30 ? waistVal : null,
+        mood: appState.selectedMood
+      };
+
+      if (idx >= 0) appState.weightHistory[idx] = row;
+      else appState.weightHistory.push(row);
+
+      document.getElementById("input-checkin-weight").value = "";
+      document.getElementById("input-checkin-waist").value = "";
+      commitStateChange();
+      renderMetaUI();
+      renderHydrationUI();
+      showToast("Check-in salvo! 🌸", `Peso ${weight.toFixed(1)} kg e humor "${appState.selectedMood}" sincronizados.`);
+    }
+
+    function savePlanConfiguration() {
+      appState.plan.startWeight = parseFloat(document.getElementById("cfg-start-weight").value) || 70.0;
+      appState.plan.targetWeight = parseFloat(document.getElementById("cfg-target-weight").value) || 60.0;
+      appState.plan.months = parseInt(document.getElementById("cfg-months").value, 10) || 6;
+      appState.plan.dailyKcal = parseInt(document.getElementById("cfg-daily-kcal").value, 10) || 1200;
+      appState.plan.tripName = document.getElementById("cfg-trip-name").value.trim() || "Meta da Viagem ✨";
+      appState.plan.tripDate = document.getElementById("cfg-trip-date").value || "";
+
+      if (appState.weightHistory.length === 1) {
+        appState.weightHistory[0].weight = appState.plan.startWeight;
+      }
+
+      commitStateChange();
+      renderMetaUI();
+      renderCaloriesUI();
+      renderHydrationUI();
+      showToast("Planejamento atualizado! ✨", "Suas metas foram salvas e enviadas para a nuvem.");
+    }
+
+    function renderMetaUI() {
+      const { startWeight, targetWeight, months, dailyKcal, tripName, tripDate } = appState.plan;
+      const curW = getLatestWeight();
+
+      document.getElementById("header-trip-label").textContent = tripName;
+      document.getElementById("trip-badge-display").textContent = tripName;
+      document.getElementById("meta-current-w").textContent = `${curW.toFixed(1)} kg`;
+      document.getElementById("meta-target-w").textContent = `${targetWeight.toFixed(1)} kg`;
+
+      const diff = Math.max(0, curW - targetWeight);
+      document.getElementById("meta-diff-w").textContent = `${diff.toFixed(1)} kg`;
+
+      const totalLoss = Math.max(0.1, startWeight - targetWeight);
+      const lost = Math.max(0, startWeight - curW);
+      const pct = Math.min(100, Math.max(6, Math.round((lost / totalLoss) * 100)));
+      document.getElementById("meta-progress-fill").style.width = `${pct}%`;
+
+      const weeklyPace = (diff / (months * 4.33)).toFixed(2);
+      document.getElementById("meta-pace-text").textContent = `Ritmo saudável estimado: ${weeklyPace} kg por semana`;
+
+      if (tripDate) {
+        const daysLeft = Math.max(0, Math.ceil((new Date(tripDate) - new Date()) / 86400000));
+        document.getElementById("trip-countdown-display").textContent = `Faltam ${daysLeft} dias`;
+      } else {
+        document.getElementById("trip-countdown-display").textContent = `Plano ${months} meses`;
+      }
+
+      document.getElementById("cfg-start-weight").value = startWeight;
+      document.getElementById("cfg-target-weight").value = targetWeight;
+      document.getElementById("cfg-months").value = String(months);
+      document.getElementById("cfg-daily-kcal").value = dailyKcal;
+      document.getElementById("cfg-trip-name").value = tripName;
+      document.getElementById("cfg-trip-date").value = tripDate;
+
+      highlightSelectedMood();
+      renderWeightSvgChart();
+      renderRecentCheckins();
+    }
+
+    function renderWeightSvgChart() {
+      const svg = document.getElementById("weight-svg-chart");
+      const items = appState.weightHistory.slice(-10);
+      if (items.length === 0) return;
+
+      const targetW = Number(appState.plan.targetWeight) || 60;
+      const allVals = [...items.map(i => i.weight), targetW];
+      const minV = Math.min(...allVals) - 1;
+      const maxV = Math.max(...allVals) + 1;
+      const span = Math.max(1, maxV - minV);
+
+      const W = 360, H = 120, padX = 24, padY = 20;
+      const goalY = H - padY - ((targetW - minV) / span) * (H - padY * 2);
+
+      const pts = items.map((d, i) => {
+        const x = items.length === 1 ? W / 2 : padX + (i / (items.length - 1)) * (W - padX * 2);
+        const y = H - padY - ((d.weight - minV) / span) * (H - padY * 2);
+        return { x, y, w: d.weight };
+      });
+
+      const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
+      const circles = pts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#EC407A" stroke="#FFFFFF" stroke-width="2" />
+        <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="#EC407A" font-size="10" font-weight="bold">${p.w.toFixed(1)}</text>
+      `).join("");
+
+      svg.innerHTML = `
+        <line x1="${padX}" y1="${goalY}" x2="${W - padX}" y2="${goalY}" stroke="#F48FB1" stroke-width="1.5" stroke-dasharray="4 4" />
+        <polyline fill="none" stroke="#F48FB1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        ${circles}
+      `;
+    }
+
+    function renderRecentCheckins() {
+      const list = document.getElementById("recent-checkins-list");
+      const recent = [...appState.weightHistory].reverse().slice(0, 4);
+      list.innerHTML = recent.map(r => {
+        const dStr = r.date.split("-").reverse().slice(0, 2).join("/");
+        return `
+          <div class="px-3 py-2 rounded-xl bg-[#FFF5F8] dark:bg-[#211B25] flex items-center justify-between">
+            <span class="text-slate-500 dark:text-slate-400 font-semibold">${dStr} • ${r.mood || ""}</span>
+            <span class="font-bold text-slate-800 dark:text-white">${r.weight.toFixed(1)} kg ${r.waist ? `(${r.waist} cm)` : ""}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function downloadJsonBackup() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `meu-jejum-backup-${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function uploadJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          const def = createDefaultState();
+          appState = {
+            ...def,
+            ...imported,
+            fasting: { ...def.fasting, ...(imported.fasting || {}) },
+            plan: { ...def.plan, ...(imported.plan || {}) }
+          };
+          commitStateChange();
+          refreshEntireUI();
+          showToast("Backup restaurado! ✨", "Dados importados e sincronizados com a nuvem.");
+        } catch (err) {
+          showToast("Arquivo inválido", "Não foi possível importar este JSON.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
